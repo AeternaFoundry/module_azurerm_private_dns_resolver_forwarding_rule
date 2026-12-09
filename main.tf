@@ -14,5 +14,15 @@ resource "azurerm_private_dns_resolver_forwarding_rule" "private_dns_resolver_fo
       port       = target_dns_servers.value.port
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

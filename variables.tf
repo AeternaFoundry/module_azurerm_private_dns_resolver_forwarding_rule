@@ -11,6 +11,11 @@ Required:
 Optional:
     - enabled
     - metadata
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -23,6 +28,12 @@ EOT
       ip_address = string
       port       = optional(number)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -32,5 +43,30 @@ EOT
     ])
     error_message = "Each target_dns_servers list must contain at least 1 items"
   }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_dns_resolver_forwarding_rules : (
+        length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_dns_resolver_forwarding_rules : (
+        length(v.domain_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_dns_resolver_forwarding_rules : (
+        alltrue([for item in v.target_dns_servers : (length(item.ip_address) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
